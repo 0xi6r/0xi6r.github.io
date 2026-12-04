@@ -187,20 +187,41 @@ const HomePage: React.FC = () => {
 
         <GitHubShowcase username="0xi6r" maxProjects={3} showLanguage showTopics />
 
-        <section className="focus-section">
-          <p className="page-kicker">Areas of focus</p>
-          <h2 className="section-title" style={{ marginTop: '8px' }}>A practical security practice.</h2>
-          <div className="focus-grid">
-            {focusAreas.map((area, index) => (
-              <Link key={area.name} to={`/blog?category=${encodeURIComponent(area.name)}`} className="focus-link">
-                <span className="focus-link__number">0{index + 1}</span>
-                <span className="focus-link__content">
-                  <strong>{area.name}</strong>
-                  <small>{area.description}</small>
-                </span>
-                <span className="focus-link__count">{posts.filter((post) => post.category === area.name).length} articles</span>
-              </Link>
-            ))}
+        <section className="areas-section">
+          <p className="page-kicker">Selected areas of work</p>
+          <h2 className="section-title" style={{ marginTop: '8px' }}>Security work by discipline.</h2>
+          <div className="areas-list">
+            {focusAreas.map((area) => {
+              const areaPosts = posts.filter((post) => post.category === area.name).slice(0, 3);
+
+              if (areaPosts.length === 0) return null;
+
+              return (
+                <section className="area-section" key={area.name}>
+                  <div className="section-heading area-section__heading">
+                    <div>
+                      <p className="article-category">{area.name}</p>
+                      <p className="area-section__description">{area.description}</p>
+                    </div>
+                    <Link to={`/blog?category=${encodeURIComponent(area.name)}`} className="text-link">
+                      View all {areaPosts.length === 3 ? `(${posts.filter((post) => post.category === area.name).length})` : ''} <ArrowRight size={16} />
+                    </Link>
+                  </div>
+                  <div className="article-grid area-section__articles">
+                    {areaPosts.map((post) => (
+                      <Link to={`/blog?post=${post.id}`} className="article-card" key={post.id}>
+                        <div className="article-card__image"><ArticleImage src={post.image} alt="" /></div>
+                        <div className="article-card__body">
+                          <h3 className="article-card__title">{post.title}</h3>
+                          <p className="article-card__copy">{post.excerpt}</p>
+                          <div className="article-card__meta"><span>{formatDate(post.date)}</span><span>{post.readTime}</span></div>
+                        </div>
+                      </Link>
+                    ))}
+                  </div>
+                </section>
+              );
+            })}
           </div>
         </section>
       </main>
