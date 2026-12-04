@@ -115,7 +115,7 @@ const HomePage: React.FC = () => {
   const latestPost = posts[0];
   return (
     <div className="site-frame">
-      <main className="page-shell">
+      <main className="page-shell home-content">
         <section className="hero">
           <div className="hero__grid">
             <div>
