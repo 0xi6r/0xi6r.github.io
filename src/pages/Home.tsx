@@ -155,11 +155,9 @@ const HomePage: React.FC = () => {
           </section>
         )}
 
-        <GitHubShowcase username="0xi6r" maxProjects={3} showLanguage showTopics />
-
         <section className="areas-section">
           <p className="page-kicker">Selected work</p>
-          <h2 className="section-title" style={{ marginTop: '8px' }}>Security work by discipline.</h2>
+          <h2 className="section-title" style={{ marginTop: '8px' }}>Security research.</h2>
           <div className="areas-list">
             {focusAreas.map((area) => {
               const areaPosts = posts.filter((post) => post.category === area.name).slice(0, 3);
@@ -194,6 +192,8 @@ const HomePage: React.FC = () => {
             })}
           </div>
         </section>
+
+        <GitHubShowcase username="0xi6r" maxProjects={3} showLanguage showTopics />
       </main>
     </div>
   );
