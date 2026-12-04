@@ -11,7 +11,7 @@ const About = () => (
   <div className="site-frame">
     <main className="page-shell content-page">
       <header className="content-hero">
-        <h1>Curiosity, applied with care.</h1>
+        <h1>About my work.</h1>
         <p>
           Full-stack developer in offensive security. I build, test, deploy & find weaknesses that matter and explain how to fix them.
         </p>
