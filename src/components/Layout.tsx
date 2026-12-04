@@ -14,11 +14,11 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
     '/blog',
     '/contact',
     '/EthicalOath',          
-    '/services',
+    '/Services',
     '/Terms',
     '/NotFound',
     '/PrivacyPolicy',
-    '/VulnResearch',
+    '/VulnerabilityResearch',
     '/sitemap',
   ];
   

@@ -9,9 +9,7 @@ import Blog from './pages/Blog';
 import Contact from './pages/Contact';
 import Terms from './pages/Terms';
 import PrivacyPolicy from './pages/PrivacyPolicy';
-import VulnResearch from './pages/VulnResearch';
 import Services from './pages/Services';
-import GitHubShowcase from './components/GitHubShowcase';
 import VulnerabilityResearch from './pages/VulnerabilityResearch';
 import NotFound from './pages/NotFound';
 
