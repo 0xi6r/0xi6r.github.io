@@ -113,11 +113,6 @@ const HomePage: React.FC = () => {
   }, []);
 
   const latestPost = posts[0];
-  const featuredPosts = [
-    ...posts.filter((post) => post.featured && post.id !== latestPost?.id),
-    ...posts.filter((post) => !post.featured && post.id !== latestPost?.id),
-  ].slice(0, 3);
-
   return (
     <div className="site-frame">
       <main className="page-shell">
@@ -160,35 +155,10 @@ const HomePage: React.FC = () => {
           </section>
         )}
 
-        {featuredPosts.length > 0 && (
-          <section>
-            <div className="section-heading">
-              <div>
-                <p className="page-kicker">Selected work</p>
-                <h2 className="section-title" style={{ marginTop: '8px' }}>From the archive</h2>
-              </div>
-              <Link to="/blog" className="text-link">View all <ArrowRight size={16} /></Link>
-            </div>
-            <div className="article-grid">
-              {featuredPosts.map((post) => (
-                <Link to={`/blog?post=${post.id}`} className="article-card" key={post.id}>
-                  <div className="article-card__image"><ArticleImage src={post.image} alt="" /></div>
-                  <div className="article-card__body">
-                    <p className="article-category">{post.category}</p>
-                    <h3 className="article-card__title">{post.title}</h3>
-                    <p className="article-card__copy">{post.excerpt}</p>
-                    <div className="article-card__meta"><span>{formatDate(post.date)}</span><span>{post.readTime}</span></div>
-                  </div>
-                </Link>
-              ))}
-            </div>
-          </section>
-        )}
-
         <GitHubShowcase username="0xi6r" maxProjects={3} showLanguage showTopics />
 
         <section className="areas-section">
-          <p className="page-kicker">Selected areas of work</p>
+          <p className="page-kicker">Selected work</p>
           <h2 className="section-title" style={{ marginTop: '8px' }}>Security work by discipline.</h2>
           <div className="areas-list">
             {focusAreas.map((area) => {
