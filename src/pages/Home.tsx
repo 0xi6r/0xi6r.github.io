@@ -29,12 +29,12 @@ interface FrontmatterMetadata {
 }
 
 const focusAreas = [
-  'Red Team',
-  'Vulnerability Research',
-  'Tool Development',
-  'Threat Intelligence',
-  'Malware Analysis',
-  'Bug Bounty',
+  { name: 'Vulnerability Research', description: 'Finding the flaw before it becomes an incident.' },
+  { name: 'Red Team', description: 'Testing the assumptions behind a defensive perimeter.' },
+  { name: 'Malware Analysis', description: 'Breaking down behavior, persistence, and intent.' },
+  { name: 'Tool Development', description: 'Small tools for difficult security problems.' },
+  { name: 'Threat Intelligence', description: 'Connecting signals into a clearer picture.' },
+  { name: 'Bug Bounty', description: 'Responsible disclosure with useful evidence.' },
 ];
 
 const parseFrontmatter = (content: string) => {
@@ -124,7 +124,7 @@ const HomePage: React.FC = () => {
         <section className="hero">
           <div className="hero__grid">
             <div>
-              <h1 className="hero__title">Dev & Security, examined.</h1>
+              <h1 className="hero__title">Dev & Security Research</h1>
               <p className="hero__copy">
                 Field notes on Web Development, offensive security, Malware Analysis, Threat Intel  and the systems that shape modern risk.
               </p>
@@ -191,10 +191,14 @@ const HomePage: React.FC = () => {
           <p className="page-kicker">Areas of focus</p>
           <h2 className="section-title" style={{ marginTop: '8px' }}>A practical Dev & security practice.</h2>
           <div className="focus-grid">
-            {focusAreas.map((area) => (
-              <Link key={area} to={`/blog?category=${encodeURIComponent(area)}`} className="focus-link">
-                <span>{area}</span>
-                <span>{posts.filter((post) => post.category === area).length} articles</span>
+            {focusAreas.map((area, index) => (
+              <Link key={area.name} to={`/blog?category=${encodeURIComponent(area.name)}`} className="focus-link">
+                <span className="focus-link__number">0{index + 1}</span>
+                <span className="focus-link__content">
+                  <strong>{area.name}</strong>
+                  <small>{area.description}</small>
+                </span>
+                <span className="focus-link__count">{posts.filter((post) => post.category === area.name).length} articles</span>
               </Link>
             ))}
           </div>
