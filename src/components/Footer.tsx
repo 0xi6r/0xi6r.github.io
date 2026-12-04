@@ -17,8 +17,8 @@ const Footer = () => (
   <footer className="site-footer">
     <div className="site-footer__inner">
       <div>
-        <p className="site-footer__brand">0xi6r / Dev & Security Research</p>
-        <p className="site-footer__copy">Web Dev, Offensive ops, malware analysis, and considered disclosure.</p>
+        <p className="site-footer__brand">0xi6r / Security Research</p>
+        <p className="site-footer__copy">Offensive operations, malware analysis, and considered disclosure.</p>
       </div>
       <p className="site-footer__copyright">© 2026 0xi6r</p>
       <div className="site-footer__links">

@@ -1,6 +1,6 @@
 # 0xi6r
 
-Personal security research portfolio and blog.
+Personal security research site and blog.
 
 Built with React, TypeScript, Vite, and Tailwind CSS.
 

@@ -16,7 +16,7 @@ const PrivacyPolicy = () => (
       <h2 className="text-xl font-semibold text-white mb-3">The essentials</h2>
       <ul className="list-disc pl-5 mb-8 text-gray-200 space-y-3">
         <li>
-          This website is a personal portfolio with minimal backend.
+          This is a personal security research site with minimal backend.
         </li>
         <li>
           <strong>No analytics cookies, ad tracking, or third-party advertising</strong> is used.

@@ -124,9 +124,9 @@ const HomePage: React.FC = () => {
         <section className="hero">
           <div className="hero__grid">
             <div>
-              <h1 className="hero__title">Dev & Security Research</h1>
+              <h1 className="hero__title">Security Research</h1>
               <p className="hero__copy">
-                Field notes on Web Development, offensive security, Malware Analysis, Threat Intel  and the systems that shape modern risk.
+                Field notes on offensive security, malware analysis, threat intelligence, and the systems that shape modern risk.
               </p>
               <div className="hero__actions">
                 <Link to="/blog" className="button-primary">Explore research <ArrowRight size={16} /></Link>
@@ -189,7 +189,7 @@ const HomePage: React.FC = () => {
 
         <section className="focus-section">
           <p className="page-kicker">Areas of focus</p>
-          <h2 className="section-title" style={{ marginTop: '8px' }}>A practical Dev & security practice.</h2>
+          <h2 className="section-title" style={{ marginTop: '8px' }}>A practical security practice.</h2>
           <div className="focus-grid">
             {focusAreas.map((area, index) => (
               <Link key={area.name} to={`/blog?category=${encodeURIComponent(area.name)}`} className="focus-link">
