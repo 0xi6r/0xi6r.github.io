@@ -27,12 +27,98 @@ function parseFrontmatter(content) {
 }
 
 function escapeHtml(value) {
-  return value
+  return String(value)
     .replace(/&/g, '&amp;')
     .replace(/</g, '&lt;')
     .replace(/>/g, '&gt;')
     .replace(/"/g, '&quot;')
     .replace(/'/g, '&#39;');
+}
+
+function stripMarkdown(value) {
+  return value
+    .replace(/!\[([^\]]*)\]\([^)]*\)/g, '$1')
+    .replace(/\[([^\]]+)\]\([^)]*\)/g, '$1')
+    .replace(/[`*_>#]/g, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+function renderInlineMarkdown(value) {
+  return escapeHtml(value)
+    .replace(/!\[([^\]]*)\]\(([^\s)]+)(?:\s+[^)]*)?\)/g, (_, alt, source) => {
+      const image = toAbsoluteUrl(source);
+      return `<figure><img src="${image}" alt="${alt}" loading="lazy"></figure>`;
+    })
+    .replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, '<a href="$2" rel="noopener noreferrer">$1</a>')
+    .replace(/`([^`]+)`/g, '<code>$1</code>')
+    .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
+    .replace(/\*([^*]+)\*/g, '<em>$1</em>');
+}
+
+function renderMarkdownArticle(markdown) {
+  const lines = markdown.split('\n');
+  const html = [];
+  let paragraph = [];
+  let code = [];
+  let inCode = false;
+
+  const flushParagraph = () => {
+    if (paragraph.length) {
+      html.push(`<p>${renderInlineMarkdown(paragraph.join(' '))}</p>`);
+      paragraph = [];
+    }
+  };
+
+  for (const line of lines) {
+    if (line.startsWith('```')) {
+      flushParagraph();
+      if (inCode) {
+        html.push(`<pre><code>${escapeHtml(code.join('\n'))}</code></pre>`);
+        code = [];
+      }
+      inCode = !inCode;
+      continue;
+    }
+
+    if (inCode) {
+      code.push(line);
+      continue;
+    }
+
+    const heading = line.match(/^(#{2,3})\s+(.+)$/);
+    const image = line.match(/^!\[([^\]]*)\]\(([^\s)]+)(?:\s+[^)]*)?\)$/);
+    const list = line.match(/^\s*(?:[-*+] |\d+\. )(.+)$/);
+
+    if (heading) {
+      flushParagraph();
+      const level = heading[1].length;
+      html.push(`<h${level}>${renderInlineMarkdown(heading[2])}</h${level}>`);
+    } else if (image) {
+      flushParagraph();
+      html.push(`<figure><img src="${toAbsoluteUrl(image[2])}" alt="${escapeHtml(image[1])}" loading="lazy"></figure>`);
+    } else if (list) {
+      flushParagraph();
+      html.push(`<p>• ${renderInlineMarkdown(list[1])}</p>`);
+    } else if (line.trim()) {
+      paragraph.push(line.trim());
+    } else {
+      flushParagraph();
+    }
+  }
+
+  flushParagraph();
+  if (code.length) html.push(`<pre><code>${escapeHtml(code.join('\n'))}</code></pre>`);
+  return html.join('\n');
+}
+
+function escapeXml(value) {
+  return String(value)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&apos;');
 }
 
 function toAbsoluteUrl(value) {
@@ -46,18 +132,42 @@ function toAbsoluteUrl(value) {
 }
 
 const files = fs.readdirSync(blogsDir).filter(file => file.endsWith('.md'));
+const sitemapEntries = [
+  { url: `${SITE_URL}/`, priority: '1.0' },
+];
 
 files.forEach(filename => {
   const content = fs.readFileSync(path.join(blogsDir, filename), 'utf-8');
   const { metadata, body } = parseFrontmatter(content);
   const id = filename.replace('.md', '');
   const title = metadata.title || id.replace(/-/g, ' ');
-  const description = metadata.excerpt || `${body.substring(0, 300)}...`;
+  const description = stripMarkdown(metadata.excerpt || `${body.substring(0, 300)}...`);
   const category = metadata.category || 'General';
   const image = toAbsoluteUrl(metadata.image);
   const articleUrl = `${SITE_URL}/articles/${encodeURIComponent(id)}/`;
   const readerUrl = `${SITE_URL}/#/blog?post=${encodeURIComponent(id)}`;
   const outputPath = path.join(outputDir, id, 'index.html');
+  const articleBody = stripMarkdown(body);
+  const structuredData = JSON.stringify({
+    '@context': 'https://schema.org',
+    '@type': 'BlogPosting',
+    '@id': articleUrl,
+    mainEntityOfPage: articleUrl,
+    headline: title,
+    description,
+    image,
+    datePublished: metadata.date || undefined,
+    dateModified: metadata.date || undefined,
+    articleSection: category,
+    keywords: category,
+    articleBody,
+    author: { '@id': `${SITE_URL}/#isaac` },
+    publisher: { '@id': `${SITE_URL}/#isaac` },
+    isPartOf: { '@id': `${SITE_URL}/#blog` },
+    inLanguage: 'en',
+  }).replace(/</g, '\\u003c');
+
+  sitemapEntries.push({ url: articleUrl, lastmod: metadata.date, priority: '0.8' });
 
   fs.mkdirSync(path.dirname(outputPath), { recursive: true });
   fs.writeFileSync(outputPath, `<!doctype html>
@@ -67,7 +177,10 @@ files.forEach(filename => {
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>${escapeHtml(title)} | ${SITE_NAME}</title>
     <meta name="description" content="${escapeHtml(description)}">
+    <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1">
+    <meta name="author" content="Isaac">
     <link rel="canonical" href="${articleUrl}">
+    <link rel="alternate" type="application/rss+xml" title="0xi6r Security Research RSS Feed" href="${SITE_URL}/rss.xml">
     <meta property="og:site_name" content="${SITE_NAME}">
     <meta property="og:type" content="article">
     <meta property="og:title" content="${escapeHtml(title)}">
@@ -80,13 +193,34 @@ files.forEach(filename => {
     <meta name="twitter:title" content="${escapeHtml(title)}">
     <meta name="twitter:description" content="${escapeHtml(description)}">
     <meta name="twitter:image" content="${image}">
-    <script>window.location.replace(${JSON.stringify(readerUrl)});</script>
+    <script type="application/ld+json">${structuredData}</script>
+    <style>body{max-width:760px;margin:0 auto;padding:48px 24px;color:#18202c;background:#f2efe8;font:18px/1.65 system-ui,sans-serif}h1,h2,h3{font-family:Georgia,serif;line-height:1.05}h1{font-size:clamp(2.5rem,8vw,4.5rem)}h2{margin-top:2.3em}a{color:#1d4ed8}img{max-width:100%;height:auto}pre{overflow:auto;padding:1rem;background:#e3ddd0}code{font-size:.85em}.meta{color:#5d6567;font-size:.85rem}.category{color:#a63e2f;font-weight:700;text-transform:uppercase;letter-spacing:.08em}</style>
   </head>
   <body>
-    <p>Opening <a href="${readerUrl}">${escapeHtml(title)}</a>...</p>
+    <main>
+      <article>
+        <p class="category">${escapeHtml(category)}</p>
+        <h1>${escapeHtml(title)}</h1>
+        <p class="meta"><time datetime="${escapeHtml(metadata.date || '')}">${escapeHtml(metadata.date || '')}</time> · By Isaac</p>
+        <p>${escapeHtml(description)}</p>
+        ${renderMarkdownArticle(body)}
+      </article>
+      <p><a href="${readerUrl}">Read this article in the 0xi6r research archive</a></p>
+    </main>
   </body>
 </html>
 `);
 });
 
-console.log(`✅ Social share pages generated: ${files.length} articles`);
+const sitemap = `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+${sitemapEntries.map(({ url, lastmod, priority }) => `  <url>
+    <loc>${escapeXml(url)}</loc>${lastmod ? `\n    <lastmod>${escapeXml(lastmod)}</lastmod>` : ''}
+    <changefreq>monthly</changefreq>
+    <priority>${priority}</priority>
+  </url>`).join('\n')}
+</urlset>`;
+
+fs.writeFileSync(path.join(publicDir, 'sitemap.xml'), sitemap);
+
+console.log(`✅ Search-ready article pages generated: ${files.length} articles`);

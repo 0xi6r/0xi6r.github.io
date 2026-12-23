@@ -188,6 +188,23 @@ const Blog: React.FC = () => {
   const shareUrl = selectedPost
     ? `https://0xi6r.github.io/articles/${encodeURIComponent(selectedPost.id)}/`
     : '';
+  const articleSchema = selectedPost ? {
+    '@context': 'https://schema.org',
+    '@type': 'BlogPosting',
+    '@id': shareUrl,
+    mainEntityOfPage: shareUrl,
+    headline: selectedPost.title,
+    description: selectedPost.excerpt,
+    image: selectedPost.image ? `https://0xi6r.github.io/${selectedPost.image.replace(/^\//, '')}` : 'https://0xi6r.github.io/0xi6r.png',
+    datePublished: selectedPost.date,
+    dateModified: selectedPost.date,
+    articleSection: selectedPost.category,
+    keywords: selectedPost.category,
+    author: { '@id': 'https://0xi6r.github.io/#isaac' },
+    publisher: { '@id': 'https://0xi6r.github.io/#isaac' },
+    isPartOf: { '@id': 'https://0xi6r.github.io/#blog' },
+    inLanguage: 'en',
+  } : null;
 
   const handleShare = (platform: 'twitter' | 'linkedin') => {
     const text = encodeURIComponent(selectedPost?.title || '');
@@ -480,6 +497,7 @@ const Blog: React.FC = () => {
               <meta name="twitter:description" content={selectedPost.excerpt} />
               {selectedPost.image && <meta name="twitter:image" content={selectedPost.image} />}
               <link rel="canonical" href={shareUrl} />
+              {articleSchema && <script type="application/ld+json">{JSON.stringify(articleSchema).replace(/</g, '\\u003c')}</script>}
             </Helmet>
 
             <button
