@@ -120,12 +120,11 @@ const HomePage: React.FC = () => {
       <main>
         <section className="editorial-hero">
           <div className="editorial-shell editorial-hero__inner">
-            <p className="editorial-eyebrow">0xi6r / software engineer & security researcher</p>
+            <p className="editorial-eyebrow">0xi6r / engineering & security researcher</p>
             <div className="editorial-hero__content">
-              <h1>Making complex systems easier to understand, build, and secure.</h1>
+              <h1>Making systems easier to understand, build, and secure.</h1>
               <div className="editorial-hero__summary">
-                <p>
-Investigations and field notes on software engineering, malware, attack surfaces, and the people and infrastructure behind modern threats.</p>
+                <p>Research notes on software engineering, malware, attack surfaces, and the people and infrastructure behind modern threats.</p>
                 <Link to="/blog" className="editorial-link editorial-link--light">Explore the archive <ArrowRight size={17} /></Link>
               </div>
             </div>
@@ -137,13 +136,13 @@ Investigations and field notes on software engineering, malware, attack surfaces
         </section>
 
         <div className="editorial-shell editorial-content">
-          {loading && <p className="editorial-loading">Preparing the latest research…</p>}
+          {loading && <p className="editorial-loading">Preparing research…</p>}
           {error && <p className="editorial-loading">{error}</p>}
 
           {latestPost && (
             <section className="lead-story" aria-labelledby="latest-research">
               <div className="lead-story__heading">
-                <p className="editorial-eyebrow editorial-eyebrow--ink">Latest investigation</p>
+                <p className="editorial-eyebrow editorial-eyebrow--ink">Latest posts</p>
                 <p className="lead-story__index">01 / {String(posts.length).padStart(2, '0')}</p>
               </div>
               <Link to={`/blog?post=${latestPost.id}`} className="lead-story__card">
