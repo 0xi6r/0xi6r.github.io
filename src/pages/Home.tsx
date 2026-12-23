@@ -180,7 +180,7 @@ Investigations and field notes on software engineering, malware, attack surfaces
           )}
 
           <section className="focus-areas" aria-labelledby="focus-areas-title">
-            <div className="focus-areas__intro">><h2 id="focus-areas-title">A closer look at<br />the focus areas.</h2></div>
+            <div className="focus-areas__intro"><h2 id="focus-areas-title">A closer look at<br />the focus areas.</h2></div>
             <div className="focus-areas__list">
               {focusAreas.map((area, index) => (
                 <Link to={`/blog?category=${encodeURIComponent(area.name)}`} className="focus-area" key={area.name}>
