@@ -16,7 +16,6 @@ const MastodonIcon = ({ size = 18, color = 'currentColor' }) => (
 );
 
 const channels = [
-  { icon: Github, name: 'GitHub', desc: 'Open-source tools and experiments', href: 'https://github.com/0xi6r' },
   { icon: XIcon, name: 'X', desc: 'tweets are my own opinions', href: 'https://x.com/0xi6r' },
   { icon: MastodonIcon, name: 'Mastodon', desc: 'Infosec community discussion', href: 'https://infosec.exchange/@0x_i6r', rel: 'me noopener noreferrer' },
   { icon: Linkedin, name: 'LinkedIn', desc: 'Professional background', href: 'https://www.linkedin.com/in/itsisaac' },
@@ -54,14 +53,12 @@ const Contact = () => {
     <div className="editorial-home editorial-page">
       <main className="editorial-shell editorial-page__main">
         <header className="editorial-page__hero contact-hero">
-          <p className="editorial-eyebrow editorial-eyebrow--ink">Contact</p>
-          <h1>Start a useful conversation.</h1>
-          <p>For development, research, collaboration, or a thoughtful conversation, use the form or reach out directly.</p>
+          <h1>Let's connect.</h1>
+          <p>For development, research, collaboration, or a thoughtful conversation.</p>
         </header>
 
         <div className="editorial-contact-grid">
           <aside className="contact-channels">
-            <div className="contact-channels__heading"><p className="about-statement__label">Direct channels</p><p>Use the channel that fits the conversation.</p></div>
             <div className="contact-channels__list">
               <a className="editorial-contact-item" href="mailto:0xi6r@tutamail.com">
                 <span className="editorial-contact-item__icon">
@@ -89,7 +86,6 @@ const Contact = () => {
           </aside>
 
           <section className="editorial-contact-form">
-            <div><p className="about-statement__label">Write a message</p><h2>Tell me what you’re working on.</h2></div>
             <form className="contact-form" onSubmit={handleSubmit}>
               <div className="contact-form__row">
                 <div><label htmlFor="name">Name</label><input id="name" name="name" value={formData.name} onChange={(event) => setFormData({ ...formData, name: event.target.value })} required /></div>

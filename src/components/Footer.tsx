@@ -17,8 +17,8 @@ const Footer = () => (
   <footer className="site-footer editorial-footer">
     <div className="editorial-shell editorial-footer__inner">
       <div className="editorial-footer__masthead">
-        <p className="editorial-eyebrow editorial-eyebrow--ink">0xi6r / independent security research</p>
-        <p>Follow the signal.<br />Question the system.</p>
+        <p className="editorial-eyebrow editorial-eyebrow--ink">0xi6r / engineering & security researcher</p>
+        <p>Understand the architecture.<br />Control the risk.</p>
       </div>
 
       <div className="editorial-footer__links">
@@ -36,8 +36,7 @@ const Footer = () => (
           <a href="https://infosec.exchange/@0x_i6r" target="_blank" rel="me noopener noreferrer"><MastodonIcon size={15} /> Mastodon</a>
         </div>
         <div>
-          <p className="editorial-footer__label">Stay current</p>
-          <p className="editorial-footer__copy">New investigations and technical field notes, published as the work develops.</p>
+          <p className="editorial-footer__copy">Technical research, engineering insights, and security findings.</p>
           <a className="editorial-footer__rss" href="/rss.xml" target="_blank" rel="noopener noreferrer">RSS feed <Rss size={15} /></a>
         </div>
       </div>

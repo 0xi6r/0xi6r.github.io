@@ -126,6 +126,7 @@ const Blog: React.FC = () => {
 
   const categories = [
     { name: 'All', color: 'bg-gray-700' },
+    { name: 'Engineering', color: 'bg-gray-500' },
     { name: 'Red Team', color: 'bg-red-500' },
     { name: 'Vulnerability Research', color: 'bg-orange-500' },
     { name: 'Tool Development', color: 'bg-green-500' },
@@ -637,8 +638,7 @@ const Blog: React.FC = () => {
             </Helmet>
 
             <header className="archive-heading editorial-archive-heading">
-              <p className="editorial-eyebrow editorial-eyebrow--ink">Research archive</p>
-              <h1>Notes from<br />the field.</h1>
+              <h1>Research <br />archive.</h1>
               <p>Technical investigations, defensive lessons, and practical experiments in offensive security.</p>
             </header>
 
