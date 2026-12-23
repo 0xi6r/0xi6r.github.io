@@ -14,22 +14,35 @@ const MastodonIcon = ({ size = 16 }) => (
 );
 
 const Footer = () => (
-  <footer className="site-footer">
-    <div className="site-footer__inner">
-      <div>
-        <p className="site-footer__brand">0xi6r / Security Research</p>
-        <p className="site-footer__copy">Offensive operations, malware analysis, and considered disclosure.</p>
+  <footer className="site-footer editorial-footer">
+    <div className="editorial-shell editorial-footer__inner">
+      <div className="editorial-footer__masthead">
+        <p className="editorial-eyebrow editorial-eyebrow--ink">0xi6r / independent security research</p>
+        <p>Follow the signal.<br />Question the system.</p>
       </div>
-      <p className="site-footer__copyright">© 2026 0xi6r</p>
-      <div className="site-footer__links">
-        <Link to="/about">About</Link>
-        <Link to="/contact">Contact</Link>
-        <a href="https://github.com/0xi6r" target="_blank" rel="noopener noreferrer" aria-label="GitHub"><Github size={16} /></a>
-        <a href="https://x.com/0xi6r" target="_blank" rel="noopener noreferrer" aria-label="X"><XIcon size={16} /></a>
-        <a href="https://youtube.com/@0xi6r" target="_blank" rel="noopener noreferrer" aria-label="YouTube"><Youtube size={16} /></a>
-        <a href="https://infosec.exchange/@0x_i6r" target="_blank" rel="me noopener noreferrer" aria-label="Mastodon"><MastodonIcon size={16} /></a>
-        <a href="/rss.xml" target="_blank" rel="noopener noreferrer" aria-label="RSS feed"><Rss size={16} /></a>
+
+      <div className="editorial-footer__links">
+        <div>
+          <p className="editorial-footer__label">Explore</p>
+          <Link to="/blog">Research archive</Link>
+          <Link to="/about">About</Link>
+          <Link to="/contact">Contact</Link>
+        </div>
+        <div>
+          <p className="editorial-footer__label">Elsewhere</p>
+          <a href="https://github.com/0xi6r" target="_blank" rel="noopener noreferrer"><Github size={15} /> GitHub</a>
+          <a href="https://x.com/0xi6r" target="_blank" rel="noopener noreferrer"><XIcon size={15} /> X</a>
+          <a href="https://youtube.com/@0xi6r" target="_blank" rel="noopener noreferrer"><Youtube size={15} /> YouTube</a>
+          <a href="https://infosec.exchange/@0x_i6r" target="_blank" rel="me noopener noreferrer"><MastodonIcon size={15} /> Mastodon</a>
+        </div>
+        <div>
+          <p className="editorial-footer__label">Stay current</p>
+          <p className="editorial-footer__copy">New investigations and technical field notes, published as the work develops.</p>
+          <a className="editorial-footer__rss" href="/rss.xml" target="_blank" rel="noopener noreferrer">RSS feed <Rss size={15} /></a>
+        </div>
       </div>
+
+      <div className="editorial-footer__base"><span>© 2026 0xi6r</span><span>Research · analysis · disclosure</span></div>
     </div>
   </footer>
 );
