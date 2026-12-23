@@ -1,7 +1,9 @@
-import { ArrowUpRight, Award, Search, Shield } from 'lucide-react';
+import { ArrowUpRight, Award, Search, Shield, Code } from 'lucide-react';
 import { Link } from 'react-router-dom';
 
 const stats = [
+  { icon: Code, value: 'Software', label: 'Full-Stack Development' },
+  { icon: Shield, value: 'Offensive', label: 'Research & red team' },
   { icon: Shield, value: 'Offensive', label: 'Research & red team' },
   { icon: Award, value: 'OSCP · CEH', label: 'Ongoing Certifications' },
   { icon: Search, value: 'Threat', label: 'Hunting & analysis' },
@@ -11,15 +13,12 @@ const About = () => (
   <div className="editorial-home editorial-page">
     <main className="editorial-shell editorial-page__main">
       <header className="editorial-page__hero">
-        <p className="editorial-eyebrow editorial-eyebrow--ink">About the practice</p>
         <h1>Research for the systems we rely on.</h1>
         <p>Offensive security research focused on finding weaknesses that matter and explaining how to fix them.</p>
       </header>
 
       <div className="about-layout">
         <section className="about-statement">
-          <p className="about-statement__label">01 / Approach</p>
-          <h2>Understand the system. Test the assumption. Explain the risk.</h2>
           <div className="about-statement__copy">
             <p>
               I'm Isaac, a security researcher working across vulnerability research, penetration testing, and red team operations. I study how systems work, then look for where they break.
@@ -35,7 +34,7 @@ const About = () => (
             <a href="/Isaac_CV.pdf" target="_blank" rel="noopener noreferrer" className="editorial-button editorial-button--ink">
               View CV <ArrowUpRight size={16} aria-hidden="true" />
             </a>
-            <Link to="/contact" className="editorial-button">Talk to me</Link>
+            <Link to="/contact" className="editorial-button">Let's talk</Link>
           </div>
         </section>
 
@@ -50,11 +49,7 @@ const About = () => (
           ))}
         </aside>
       </div>
-
-      <section className="about-closing">
-        <p className="editorial-eyebrow editorial-eyebrow--ink">What this site is for</p>
-        <p>Useful research, clear methods, and lessons that hold up outside the lab.</p>
-      </section>
+      
     </main>
   </div>
 );
