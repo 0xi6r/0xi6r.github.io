@@ -120,7 +120,7 @@ const HomePage: React.FC = () => {
       <main>
         <section className="editorial-hero">
           <div className="editorial-shell editorial-hero__inner">
-            <p className="editorial-eyebrow">0xi6r / independent security research</p>
+            <p className="editorial-eyebrow">0xi6r / software engineer & security researcher</p>
             <div className="editorial-hero__content">
               <h1>Making complex systems easier to understand, build, and secure.</h1>
               <div className="editorial-hero__summary">
