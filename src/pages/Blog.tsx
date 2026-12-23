@@ -425,9 +425,9 @@ const Blog: React.FC = () => {
 
   if (loading) {
     return (
-      <div className="min-h-screen pt-20 bg-black">
-        <div className="max-w-4xl mx-auto px-4 pt-54 pb-8">
-          <div className="text-center py-12 text-lg text-gray-400">
+      <div className="editorial-home editorial-blog">
+        <div className="editorial-shell editorial-blog__shell">
+          <div className="editorial-loading">
             <div className="animate-pulse">
               {requestedPostId ? 'Loading article...' : 'Loading blog posts...'}
             </div>
@@ -439,9 +439,9 @@ const Blog: React.FC = () => {
 
   if (error) {
     return (
-      <div className="min-h-screen bg-black">
-        <div className="max-w-4xl mx-auto px-4 py-8">
-          <div className="text-center py-12 text-lg text-red-400">
+      <div className="editorial-home editorial-blog">
+        <div className="editorial-shell editorial-blog__shell">
+          <div className="editorial-loading">
             {error}
           </div>
         </div>
@@ -451,9 +451,9 @@ const Blog: React.FC = () => {
 
   if (selectedPost && !isArticleReady) {
     return (
-      <div className="min-h-screen pt-20 bg-black">
-        <div className="max-w-4xl mx-auto px-4 pt-54 pb-8">
-          <div className="text-center py-12 text-lg text-gray-400">
+      <div className="editorial-home editorial-blog">
+        <div className="editorial-shell editorial-blog__shell">
+          <div className="editorial-loading">
             <div className="animate-pulse">Preparing article...</div>
           </div>
         </div>
@@ -462,8 +462,8 @@ const Blog: React.FC = () => {
   }
 
   return (
-    <div className="site-frame scroll-smooth">
-      <div className="journal-page">
+    <div className="editorial-home editorial-blog scroll-smooth">
+      <div className="editorial-shell editorial-blog__shell">
         {selectedPost ? (
           <div className="reader animate-fade-in">
             <Helmet>
@@ -636,9 +636,9 @@ const Blog: React.FC = () => {
               <meta name="twitter:card" content="summary_large_image" />
             </Helmet>
 
-            <header className="archive-heading">
-              <p className="page-kicker">Research archive</p>
-              <h1>Notes from the field.</h1>
+            <header className="archive-heading editorial-archive-heading">
+              <p className="editorial-eyebrow editorial-eyebrow--ink">Research archive</p>
+              <h1>Notes from<br />the field.</h1>
               <p>Technical investigations, defensive lessons, and practical experiments in offensive security.</p>
             </header>
 

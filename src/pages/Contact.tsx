@@ -1,7 +1,7 @@
 import { Github, Linkedin, Youtube , Mail, Send } from 'lucide-react';
 import React, { useState } from 'react';
 
-const ACCENT = '#e0a563';
+const ACCENT = '#a63e2f';
 
 const XIcon = ({ size = 18, color = 'currentColor' }) => (
   <svg width={size} height={size} viewBox="0 0 24 24" fill={color} aria-hidden="true">
@@ -51,48 +51,53 @@ const Contact = () => {
   };
 
   return (
-    <div className="site-frame">
-      <main className="page-shell content-page">
-        <header className="content-hero">
-          <h1>Let’s talk.</h1>
-          <p>For Dev, research, collaboration, or a thoughtful conversation, use the form or reach out directly.</p>
+    <div className="editorial-home editorial-page">
+      <main className="editorial-shell editorial-page__main">
+        <header className="editorial-page__hero contact-hero">
+          <p className="editorial-eyebrow editorial-eyebrow--ink">Contact</p>
+          <h1>Start a useful conversation.</h1>
+          <p>For development, research, collaboration, or a thoughtful conversation, use the form or reach out directly.</p>
         </header>
 
-        <div className="contact-grid">
-          <aside className="contact-list">
-            <div className="content-panel">
-              <h2>Direct channels</h2>
-              <div className="contact-list">
-                <a className="contact-item" href="mailto:0xi6r@tutamail.com">
+        <div className="editorial-contact-grid">
+          <aside className="contact-channels">
+            <div className="contact-channels__heading"><p className="about-statement__label">Direct channels</p><p>Use the channel that fits the conversation.</p></div>
+            <div className="contact-channels__list">
+              <a className="editorial-contact-item" href="mailto:0xi6r@tutamail.com">
+                <span className="editorial-contact-item__icon">
                   <Mail size={18} color={ACCENT} aria-hidden="true" />
-                  <span><strong>Email</strong>0xi6r@tutamail.com</span>
-                </a>
-                {channels.map(({ icon: Icon, name, desc, href, rel }) => (
-                  <a
-                    key={name}
-                    className="contact-item"
-                    href={href}
-                    target="_blank"
-                    rel={rel ?? 'noopener noreferrer'}
-                  >
+                </span>
+                <span><strong>Email</strong>0xi6r@tutamail.com</span>
+                <span>↗</span>
+              </a>
+              {channels.map(({ icon: Icon, name, desc, href, rel }) => (
+                <a
+                  key={name}
+                  className="editorial-contact-item"
+                  href={href}
+                  target="_blank"
+                  rel={rel ?? 'noopener noreferrer'}
+                >
+                  <span className="editorial-contact-item__icon">
                     <Icon size={18} color={ACCENT} aria-hidden="true" />
-                    <span><strong>{name}</strong>{desc}</span>
-                  </a>
-                ))}
-              </div>
+                  </span>
+                  <span><strong>{name}</strong>{desc}</span>
+                  <span>↗</span>
+                </a>
+              ))}
             </div>
           </aside>
 
-          <section className="content-panel">
-            <h2>Send a message</h2>
+          <section className="editorial-contact-form">
+            <div><p className="about-statement__label">Write a message</p><h2>Tell me what you’re working on.</h2></div>
             <form className="contact-form" onSubmit={handleSubmit}>
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: '14px' }}>
+              <div className="contact-form__row">
                 <div><label htmlFor="name">Name</label><input id="name" name="name" value={formData.name} onChange={(event) => setFormData({ ...formData, name: event.target.value })} required /></div>
                 <div><label htmlFor="email">Email</label><input id="email" name="email" type="email" value={formData.email} onChange={(event) => setFormData({ ...formData, email: event.target.value })} required /></div>
               </div>
               <div><label htmlFor="message">Message</label><textarea id="message" name="message" rows={8} value={formData.message} onChange={(event) => setFormData({ ...formData, message: event.target.value })} required /></div>
-              <button className="button-primary" type="submit" disabled={submitting} style={{ justifyContent: 'center' }}>{submitting ? 'Sending…' : <>Send message <Send size={16} /></>}</button>
-              {status && <p className="section-copy" role="status">{status}</p>}
+              <button className="editorial-button editorial-button--ink" type="submit" disabled={submitting}>{submitting ? 'Sending…' : <>Send message <Send size={16} /></>}</button>
+              {status && <p className="editorial-form-status" role="status">{status}</p>}
             </form>
           </section>
         </div>
