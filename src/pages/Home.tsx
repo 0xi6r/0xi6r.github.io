@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { ArrowRight, Calendar, Clock } from 'lucide-react';
+import { ArrowRight, ArrowUpRight, Calendar, Clock } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import GitHubShowcase from '../components/GitHubShowcase';
 
@@ -113,87 +113,85 @@ const HomePage: React.FC = () => {
   }, []);
 
   const latestPost = posts[0];
+  const dispatches = posts.slice(1, 4);
   return (
-    <div className="site-frame">
-      <main className="page-shell home-content">
-        <section className="hero">
-          <div className="hero__grid">
-            <div>
-              <h1 className="hero__title">Security Research</h1>
-              <p className="hero__copy">
-                Field notes on offensive security, malware analysis, threat intelligence, and the systems that shape modern risk.
-              </p>
-              <div className="hero__actions">
-                <Link to="/blog" className="button-primary">Explore research <ArrowRight size={16} /></Link>
-                <Link to="/about" className="button-secondary">whoami</Link>
+    <div className="editorial-home">
+      <main>
+        <section className="editorial-hero">
+          <div className="editorial-shell editorial-hero__inner">
+            <p className="editorial-eyebrow">0xi6r / independent security research</p>
+            <div className="editorial-hero__content">
+              <h1>Making hostile systems easier to understand.</h1>
+              <div className="editorial-hero__summary">
+                <p>Investigations and field notes on malware, attack surfaces, and the people and infrastructure behind modern threats.</p>
+                <Link to="/blog" className="editorial-link editorial-link--light">Explore the archive <ArrowRight size={17} /></Link>
               </div>
+            </div>
+            <div className="editorial-hero__footer">
+              <span>EST. 2021</span>
+              <span>Research · analysis · disclosure</span>
             </div>
           </div>
         </section>
 
-        {loading && <p className="section-copy">Preparing the research archive…</p>}
-        {error && <p className="section-copy">{error}</p>}
+        <div className="editorial-shell editorial-content">
+          {loading && <p className="editorial-loading">Preparing the latest research…</p>}
+          {error && <p className="editorial-loading">{error}</p>}
 
-        {latestPost && (
-          <section className="research-feature" aria-labelledby="latest-research">
-            <div className="research-feature__body">
-              <p className="research-feature__category">Latest research · {latestPost.category}</p>
-              <h2 className="research-feature__title" id="latest-research">{latestPost.title}</h2>
-              {latestPost.subtitle && <p className="research-feature__copy">{latestPost.subtitle}</p>}
-              {!latestPost.subtitle && <p className="research-feature__copy">{latestPost.excerpt}</p>}
-              <div className="article-meta">
-                <span><Calendar size={14} /> {formatDate(latestPost.date)}</span>
-                <span><Clock size={14} /> {latestPost.readTime}</span>
+          {latestPost && (
+            <section className="lead-story" aria-labelledby="latest-research">
+              <div className="lead-story__heading">
+                <p className="editorial-eyebrow editorial-eyebrow--ink">Latest investigation</p>
+                <p className="lead-story__index">01 / {String(posts.length).padStart(2, '0')}</p>
               </div>
-              <Link to={`/blog?post=${latestPost.id}`} className="text-link" style={{ marginTop: '26px' }}>
-                Read investigation <ArrowRight size={16} />
+              <Link to={`/blog?post=${latestPost.id}`} className="lead-story__card">
+                <div className="lead-story__image"><ArticleImage src={latestPost.image} alt="" /></div>
+                <div className="lead-story__body">
+                  <p className="story-type">{latestPost.category}</p>
+                  <h2 id="latest-research">{latestPost.title}</h2>
+                  <p className="lead-story__excerpt">{latestPost.subtitle || latestPost.excerpt}</p>
+                  <div className="story-meta"><span><Calendar size={14} /> {formatDate(latestPost.date)}</span><span><Clock size={14} /> {latestPost.readTime}</span></div>
+                  <span className="editorial-link">Read investigation <ArrowUpRight size={17} /></span>
+                </div>
               </Link>
-            </div>
-            <div className="research-feature__image">
-              <ArticleImage src={latestPost.image} alt="" />
+            </section>
+          )}
+
+          {dispatches.length > 0 && (
+            <section className="dispatches" aria-labelledby="recent-dispatches">
+              <div className="section-rule-heading">
+                <div><p className="editorial-eyebrow editorial-eyebrow--ink">From the archive</p><h2 id="recent-dispatches">Recent dispatches</h2></div>
+                <Link to="/blog" className="editorial-link">View all research <ArrowRight size={17} /></Link>
+              </div>
+              <div className="dispatches__grid">
+                {dispatches.map((post, index) => (
+                  <Link to={`/blog?post=${post.id}`} className="dispatch" key={post.id}>
+                    <div className="dispatch__top"><span>0{index + 2}</span><span>{post.category}</span></div>
+                    <div className="dispatch__image"><ArticleImage src={post.image} alt="" /></div>
+                    <p className="dispatch__date">{formatDate(post.date)} · {post.readTime}</p>
+                    <h3>{post.title}</h3>
+                    <span className="dispatch__arrow"><ArrowUpRight size={19} /></span>
+                  </Link>
+                ))}
+              </div>
+            </section>
+          )}
+
+          <section className="focus-areas" aria-labelledby="focus-areas-title">
+            <div className="focus-areas__intro"><p className="editorial-eyebrow editorial-eyebrow--ink">Focus areas</p><h2 id="focus-areas-title">A closer look at<br />the contested edge.</h2></div>
+            <div className="focus-areas__list">
+              {focusAreas.map((area, index) => (
+                <Link to={`/blog?category=${encodeURIComponent(area.name)}`} className="focus-area" key={area.name}>
+                  <span className="focus-area__number">0{index + 1}</span>
+                  <div><h3>{area.name}</h3><p>{area.description}</p></div>
+                  <ArrowRight className="focus-area__arrow" size={20} />
+                </Link>
+              ))}
             </div>
           </section>
-        )}
 
-        <section className="areas-section">
-          <p className="page-kicker">Selected work</p>
-          <h2 className="section-title" style={{ marginTop: '8px' }}>Security research.</h2>
-          <div className="areas-list">
-            {focusAreas.map((area) => {
-              const areaPosts = posts.filter((post) => post.category === area.name).slice(0, 3);
-
-              if (areaPosts.length === 0) return null;
-
-              return (
-                <section className="area-section" key={area.name}>
-                  <div className="section-heading area-section__heading">
-                    <div>
-                      <p className="article-category">{area.name}</p>
-                      <p className="area-section__description">{area.description}</p>
-                    </div>
-                    <Link to={`/blog?category=${encodeURIComponent(area.name)}`} className="text-link">
-                      View all {areaPosts.length === 3 ? `(${posts.filter((post) => post.category === area.name).length})` : ''} <ArrowRight size={16} />
-                    </Link>
-                  </div>
-                  <div className="article-grid area-section__articles">
-                    {areaPosts.map((post) => (
-                      <Link to={`/blog?post=${post.id}`} className="article-card" key={post.id}>
-                        <div className="article-card__image"><ArticleImage src={post.image} alt="" /></div>
-                        <div className="article-card__body">
-                          <h3 className="article-card__title">{post.title}</h3>
-                          <p className="article-card__copy">{post.excerpt}</p>
-                          <div className="article-card__meta"><span>{formatDate(post.date)}</span><span>{post.readTime}</span></div>
-                        </div>
-                      </Link>
-                    ))}
-                  </div>
-                </section>
-              );
-            })}
-          </div>
-        </section>
-
-        <GitHubShowcase username="0xi6r" maxProjects={3} showLanguage showTopics />
+          <GitHubShowcase username="0xi6r" maxProjects={3} showLanguage showTopics />
+        </div>
       </main>
     </div>
   );
