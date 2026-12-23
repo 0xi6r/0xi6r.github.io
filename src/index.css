@@ -284,16 +284,19 @@ body { min-width: 320px; background: #08090b; color: #f5f5f7; }
 .editorial-blog .article-category { color: #a63e2f; }
 .editorial-blog .share-actions button { border-color: #a9a79f; color: #4d565c; }
 .editorial-blog .share-actions button:hover { background: #18202c; color: #fff; }
-.editorial-blog .article-prose { color: #3e494f; }
+.editorial-blog .article-prose { color: #111827; }
+.editorial-blog .article-prose :not(a):not(a *) { color: #111827 !important; }
+.editorial-blog .article-prose ::marker { color: #111827 !important; }
 .editorial-blog .article-prose h1, .editorial-blog .article-prose h2, .editorial-blog .article-prose h3 { color: #18202c !important; font-family: Georgia, 'Times New Roman', serif; }
-.editorial-blog .article-prose p, .editorial-blog .article-prose li, .editorial-blog .article-prose em { color: #3e494f !important; }
-.editorial-blog .article-prose a { color: #a63e2f !important; }
-.editorial-blog .article-prose code { border-color: #cbc5ba; background: #e0dad0 !important; color: #702f24 !important; }
-.editorial-blog .article-prose blockquote { border-color: #a63e2f; background: #e5ded3; color: #3e494f; }
+.editorial-blog .article-prose a, .editorial-blog .article-prose a * { color: #1d4ed8 !important; }
+.editorial-blog .article-prose a:hover, .editorial-blog .article-prose a:hover * { color: #1e40af !important; }
+.editorial-blog .article-prose code { border-color: #cbc5ba; background: #e0dad0 !important; }
+.editorial-blog .article-prose blockquote { border-color: #a63e2f; background: #e5ded3; }
 .editorial-blog .related-section { border-color: #b9b4ab; }
 .editorial-blog .related-section .section-title { color: #18202c; font-family: Georgia, 'Times New Roman', serif; font-weight: 400; }
 .editorial-blog .related-section .article-card__body { border-color: #c4c0b8 !important; border-radius: 0; }
 .editorial-blog .related-section .article-card__body:hover { background: #e5dfd4 !important; }
+.editorial-blog .related-section .article-card__title, .editorial-blog .related-section .text-gray-500 { color: #111827 !important; }
 
 /* Global editorial footer */
 .editorial-footer { padding: 0; border: 0; background: #18202c; color: #f4f0e8; }
