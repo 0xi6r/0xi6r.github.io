@@ -29,6 +29,7 @@ interface FrontmatterMetadata {
 }
 
 const focusAreas = [
+  { name: 'Software Engineering', description: 'Designing and building reliable systems that solve real-world problems.' },
   { name: 'Vulnerability Research', description: 'Finding the flaw before it becomes an incident.' },
   { name: 'Red Team', description: 'Testing the assumptions behind a defensive perimeter.' },
   { name: 'Malware Analysis', description: 'Breaking down behavior, persistence, and intent.' },
@@ -121,9 +122,10 @@ const HomePage: React.FC = () => {
           <div className="editorial-shell editorial-hero__inner">
             <p className="editorial-eyebrow">0xi6r / independent security research</p>
             <div className="editorial-hero__content">
-              <h1>Making hostile systems easier to understand.</h1>
+              <h1>Making complex systems easier to understand, build, and secure.</h1>
               <div className="editorial-hero__summary">
-                <p>Investigations and field notes on malware, attack surfaces, and the people and infrastructure behind modern threats.</p>
+                <p>
+Investigations and field notes on software engineering, malware, attack surfaces, and the people and infrastructure behind modern threats.</p>
                 <Link to="/blog" className="editorial-link editorial-link--light">Explore the archive <ArrowRight size={17} /></Link>
               </div>
             </div>
@@ -160,7 +162,7 @@ const HomePage: React.FC = () => {
           {dispatches.length > 0 && (
             <section className="dispatches" aria-labelledby="recent-dispatches">
               <div className="section-rule-heading">
-                <div><p className="editorial-eyebrow editorial-eyebrow--ink">From the archive</p><h2 id="recent-dispatches">Recent dispatches</h2></div>
+                <div><h2 id="recent-dispatches">Recent</h2></div>
                 <Link to="/blog" className="editorial-link">View all research <ArrowRight size={17} /></Link>
               </div>
               <div className="dispatches__grid">
@@ -178,7 +180,7 @@ const HomePage: React.FC = () => {
           )}
 
           <section className="focus-areas" aria-labelledby="focus-areas-title">
-            <div className="focus-areas__intro"><p className="editorial-eyebrow editorial-eyebrow--ink">Focus areas</p><h2 id="focus-areas-title">A closer look at<br />the contested edge.</h2></div>
+            <div className="focus-areas__intro">><h2 id="focus-areas-title">A closer look at<br />the focus areas.</h2></div>
             <div className="focus-areas__list">
               {focusAreas.map((area, index) => (
                 <Link to={`/blog?category=${encodeURIComponent(area.name)}`} className="focus-area" key={area.name}>
