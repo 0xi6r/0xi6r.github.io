@@ -1,6 +1,6 @@
 ---
 title: "Anatomy of a Malicious Windows Shortcut (.lnk)"
-image: "/images/blog/mal/lnk-malware.png"
+image: "/images/blog/mal/lnk/lnk-malware.png"
 date: "2026-12-25"
 excerpt: "A Windows Shell Link (.lnk) is a binary pointer-plus-metadata structure that tells the system where to find a target file, how to launch it, and carries a snapshot of its attributes. This writeup dissects a malicious .lnk sample that abuses that design to launch hidden PowerShell, download two remote payloads, and establish persistence all while masquerading as a Chinese-language résumé PDF."
 category: "Malware Analysis"
@@ -89,13 +89,15 @@ Two implementation details mattered in practice:
 
 **Length-prefix arithmetic.** `StringData` entries store a **character** count, not a byte count. The parser multiplies by 2 when `IsUnicode` is set. Getting this wrong shifts every subsequent string, so it is the first thing to validate.
 
-[read more on the parser](https://0xi6r.github.io/#/blog?post=lnk-parser)
+[read more on the parser here](https://0xi6r.github.io/#/blog?post=lnk-parser)
 
 
 ## Triage: running the parser on the sample
 
 ```
 lnk_dump.exe mal.bin > out.txt
+```
+```
 lnk_dump.exe mal.bin
 ```
 
@@ -117,7 +119,7 @@ Reading the output, it's clear this is a **malicious `.lnk` that uses PowerShell
 The file pretends to be a résumé/document associated with a browser, but it is a shortcut that runs PowerShell. This is **icon spoofing**: the victim sees an Edge-icon document, not a script.
 
 
-![screenshot: highlighted `ShellLinkHeader` + `NAME_STRING` + `ICON_LOCATION` sections](/images/blog/mal/lnk/link-dump1.png)
+![screenshot: highlighted ShellLinkHeader + NAME_STRING + ICON_LOCATION sections](/images/blog/mal/lnk/link-dump1.png)
 
 ### Execution chain
 
@@ -185,7 +187,7 @@ Remove-Item "$env:APPDATA\Security\pkg.zip" -Force
 - `keytool.exe` is almost certainly a **renamed malware binary** (the real `keytool.exe` is a Java tool, but here it sits in `%APPDATA%`, so the name is pure masquerading).
 - `CreateHiddenTask.vbs` is a VBScript whose name says it all: **create a hidden scheduled task** for persistence.
 
-[screenshot: annotated Arguments line with stage markers](/images/blog/mal/lnk/lnk-dump4.png)
+![screenshot: annotated Arguments line with stage markers](/images/blog/mal/lnk/lnk-dump4.png)
 
 ## Indicators of compromise
 
