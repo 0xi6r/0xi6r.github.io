@@ -1,5 +1,5 @@
 ---
-title: "Writing a .lnk Parser from Scratch, and Dissecting a Malicious Shortcut"
+title: "Writing a .lnk Parser from Scratch"
 image: "/images/blog/dev/lnk-parser.png"
 date: "2026-12-25"
 excerpt: "A Windows Shell Link (.lnk) is a binary pointer-plus-metadata structure that tells the system where to find a target, how to launch it, and carries a snapshot of its attributes. This article shows how to write a complete .lnk parser from the [MS-SHLLINK] specification"
@@ -11,7 +11,7 @@ A Windows shortcut file, the kind that ends in `.lnk`, is not a text file and it
 
 Because the file is binary, every value inside it has a fixed position or a length prefix that tells you where the next value starts. That is the whole game. Once you understand the order of the structures and how each one is delimited, writing a parser becomes a matter of reading bytes and following the spec.
 
-The official document is `[MS-SHLLINK]` from Microsoft. Every structure name in this article comes from that document. The spec is short enough that you can read it in one sitting, and it is the only reference you need to write a complete parser.
+The official document is the [MS-SHLLINK](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-shllink/16cb4ca1-9339-4d0c-a68d-bf1d6cc0f943) from Microsoft. Every structure name in this article comes from that doc. The spec is short enough that you can read it in one sitting, and it is the only reference you need to write a complete parser.
 
 ## The overall layout of a `.lnk` file
 
@@ -333,6 +333,8 @@ int main(int argc, char **argv) {
 
 This skeleton is enough to walk any valid shell link file and print the most important fields. You can extend it with the pretty string printing, the flag decoding, the timestamp formatting, the volume serial number, the tracker machine name, and the full block name table from the spec. Each of those extensions is independent and local to one place in the code, so the parser stays easy to read.
 
+Find the full src code here: [lnk](https://gist.github.com/0xi6r/b2a1a71d74a3fef127ee38ac0eb2b7cc)
+
 ## Building on Windows and on Unix
 
 On Unix and on macOS the command is the usual one.
@@ -348,18 +350,6 @@ cl /O2 /Fe:lnk_dump.exe lnk_dump.c
 ```
 
 You need to run that from a Developer Command Prompt, or after calling `vcvars64.bat`, so that the compiler and the Windows SDK headers and libraries are on the path. The program itself has no Windows dependencies beyond the standard C library, so it compiles the same way on both platforms.
-
-## Common mistakes
-
-The first mistake is forgetting to multiply the string length by two when `IsUnicode` is set. This is the single most common cause of a parser that works for the header and the ID list and then produces nonsense after that. Every string field after the mistake will be shifted by half its length, and the next field will be read from the middle of the previous one.
-
-The second mistake is forgetting that the item size in the ID list includes the two byte length prefix. The payload is `item_size - 2`, not `item_size`. If you get this wrong, every item after the first will be off by two bytes.
-
-The third mistake is following a link info offset without checking the corresponding flag. An offset of zero is not the same as an absent structure. Check the flags first.
-
-The fourth mistake is assuming the file is exactly the size of the sections you know about. The extra data chain may contain blocks you do not recognize, and the correct behavior is to skip them by their size, not to stop. A block size of zero or less than four is the only correct stop condition.
-
-The fifth mistake is using `strlen` on the strings. They are length prefixed and may contain embedded zeros. Use the count.
 
 ## What you have at the end
 
