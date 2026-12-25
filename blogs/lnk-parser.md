@@ -1,6 +1,6 @@
 ---
 title: "Writing a .lnk Parser from Scratch, and Dissecting a Malicious Shortcut"
-image: "/images/blog/tool-development/lnk-parser.png"
+image: "/images/blog/dev/lnk-parser.png"
 date: "2026-12-25"
 excerpt: "A Windows Shell Link (.lnk) is a binary pointer-plus-metadata structure that tells the system where to find a target, how to launch it, and carries a snapshot of its attributes. This article shows how to write a complete .lnk parser from the [MS-SHLLINK] specification"
 category: "Tool Development"
