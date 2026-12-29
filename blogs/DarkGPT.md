@@ -87,13 +87,13 @@ The path is consistent with a genuine build, but a PDB path can be faked. Confir
 
 The attacker places a fake `Lightshot.dll` next to the program, which loads it. This is **DLL side-loading**: a trusted program runs the attacker's code.
 
-## Analysis of `Lightshot.dll`
+## Analysis of Lightshot.dll
 
 ### Entry point
 
 `DllEntryPoint` is standard compiler startup code. It leads to `DllMain`:
 
-[ida pseudocode dll entry point](/images/blog/mal/darkgpt/dllentry.png)
+![ida pseudocode dll entry point](/images/blog/mal/darkgpt/dllentry.png)
 
 The payload runs **as soon as the DLL is loaded**. No export needs to be called.
 
@@ -125,7 +125,7 @@ The exports imitate a Lightshot library. Each one calls the downloader first.
 | `MakeScreenshot` | Creates and releases a mutex, takes no screenshot |
 | `MakeScreenshotByCommand` | Calls `MakeScreenshot` |
 
-The analyzed screenshot functions take no action and forward to no other DLL. This indicates a **fake replacement DLL**, not a patched or proxy one. So even with a clean `Lightshot.exe`, expected export functions through these exports does not work.
+The analyzed export functions take no action and forward to no other DLL. This indicates a **fake replacement DLL**, not a patched or proxy one. So even with a clean `Lightshot.exe`, expected export functions through these exports does not work.
 
 ![exported functions](/images/blog/mal/darkgpt/exports.png)
 
