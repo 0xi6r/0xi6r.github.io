@@ -17,17 +17,7 @@ The final payload (`runtime.exe`) was **not analyzed**, so its purpose is curren
 
 ## Attack chain
 
-```mermaid
-flowchart TD
-    A[User installs DarkGPT] --> B[extension.js: runScript]
-    B --> C[Hidden PowerShell]
-    C --> D[scripts/run.bat]
-    D --> E[curl downloads Lightshot.exe and Lightshot.dll]
-    E --> F[Lightshot.exe starts minimized]
-    F --> G[Fake Lightshot.dll is loaded]
-    G --> H[Hidden PowerShell]
-    H --> I[Download and run runtime.exe]
-```
+![attack chain](/images/blog/mal/darkgpt/flow.png)
 
 ## File hashes
 
