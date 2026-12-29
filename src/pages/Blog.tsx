@@ -1,35 +1,16 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
+import { Prism as SyntaxHighlighter } from 'react-syntax-highlighter';
+import { vscDarkPlus } from 'react-syntax-highlighter/dist/esm/styles/prism';
 import type { Components } from 'react-markdown';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
 
 interface BlogPost {
-  id: string;
-  title: string;
-  title1: string;
-  date: string;
-  excerpt: string;
-  content: string;
-  filename: string;
-  category?: string;
-  readTime?: string;
-  subtitle?: string;
-  image?: string;
-  youtube?: string;
 }
 
 interface FrontmatterMetadata {
-  title?: string;
-  date?: string;
-  excerpt?: string;
-  category?: string;
-  subtitle?: string;
-  readTime?: string;
-  image?: string;
-  youtube?: string;
-  [key: string]: string | undefined;
 }
 
 interface ParsedContent {
@@ -37,78 +18,37 @@ interface ParsedContent {
   body: string;
 }
 
-const CODE_CSS = `
-.article-prose .code-box { position: relative; margin: 1rem 0; background: #000 !important; border: 1px solid #333; border-radius: 8px; }
-.article-prose .code-box pre { margin: 0; padding: 1rem; overflow-x: auto; background: #000 !important; }
-.article-prose .code-box code { display: block; padding: 0; background: #000 !important; color: #fff !important; text-shadow: none !important; white-space: pre; font-family: monospace; font-size: 0.875rem; line-height: 1.6; }
-.article-prose .code-box button { position: absolute; top: 8px; right: 8px; padding: 2px 10px; font-size: 0.75rem; color: #fff; background: #000; border: 1px solid #555; border-radius: 4px; }
-.article-prose .inline-code { background: #000 !important; color: #fff !important; padding: 2px 6px; border-radius: 4px; font-family: monospace; }
-.article-prose .mermaid-box { margin: 1.5rem 0; overflow-x: auto; text-align: center; }
-`;
+interface CodeBlockProps {
+  language: string;
+  children: string;
+}
 
-const CodeBlock: React.FC<{ text: string }> = ({ text }) => {
+const CodeBlock: React.FC<CodeBlockProps> = ({ language, children }) => {
   const [copied, setCopied] = useState(false);
 
   const handleCopy = () => {
-    navigator.clipboard.writeText(text);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
   };
 
   return (
-    <div className="code-box">
-      <button type="button" onClick={handleCopy}>{copied ? 'Copied' : 'Copy'}</button>
-      <pre><code>{text}</code></pre>
+    <div className="relative group my-4">
+      <button
+        onClick={handleCopy}
+        className="absolute right-2 top-2 px-3 py-1 bg-gray-700 hover:bg-gray-600 text-gray-300 text-xs rounded opacity-0 group-hover:opacity-100 transition-opacity z-10"
+        type="button"
+      >
+        {copied ? '✓ Copied!' : 'Copy'}
+      </button>
+      <SyntaxHighlighter
+        style={vscDarkPlus}
+        language={language}
+        PreTag="div"
+        className="rounded-lg"
+        showLineNumbers
+      >
+        {children}
+      </SyntaxHighlighter>
     </div>
   );
-};
-
-let mermaidPromise: Promise<any> | null = null;
-
-const loadMermaid = (): Promise<any> => {
-  if (!mermaidPromise) {
-    mermaidPromise = new Promise((resolve, reject) => {
-      const script = document.createElement('script');
-      script.src = 'https://cdn.jsdelivr.net/npm/mermaid@11.4.1/dist/mermaid.min.js';
-      script.onload = () => {
-        const mermaid = (window as any).mermaid;
-        mermaid.initialize({ startOnLoad: false, theme: 'dark', suppressErrorRendering: true });
-        resolve(mermaid);
-      };
-      script.onerror = () => {
-        mermaidPromise = null;
-        reject(new Error('Mermaid failed to load'));
-      };
-      document.head.appendChild(script);
-    });
-  }
-  return mermaidPromise;
-};
-
-const Mermaid: React.FC<{ chart: string }> = ({ chart }) => {
-  const [svg, setSvg] = useState('');
-  const [failed, setFailed] = useState(false);
-
-  useEffect(() => {
-    let cancelled = false;
-    setSvg('');
-    setFailed(false);
-
-    loadMermaid()
-      .then(async (mermaid) => {
-        const id = `mermaid-${Math.random().toString(36).slice(2)}`;
-        const result = await mermaid.render(id, chart);
-        if (!cancelled) setSvg(result.svg);
-      })
-      .catch(() => {
-        if (!cancelled) setFailed(true);
-      });
-
-    return () => { cancelled = true; };
-  }, [chart]);
-
-  if (failed) return <CodeBlock text={chart} />;
-  return <div className="mermaid-box" dangerouslySetInnerHTML={{ __html: svg }} />;
 };
 
 const preloadImage = (src: string): Promise<void> => new Promise((resolve) => {
@@ -245,7 +185,7 @@ const Blog: React.FC = () => {
   const handleShare = (platform: 'twitter' | 'linkedin') => {
     const text = encodeURIComponent(selectedPost?.title || '');
     const url = encodeURIComponent(shareUrl);
-
+    
     if (platform === 'twitter') {
       window.open(`https://twitter.com/intent/tweet?text=${text}&url=${url}`, '_blank');
     } else if (platform === 'linkedin') {
@@ -332,11 +272,11 @@ const Blog: React.FC = () => {
 
   const handleCategoryClick = (categoryName: string): void => {
     const params = new URLSearchParams();
-
+    
     if (categoryName !== 'All') {
       params.set('category', categoryName);
     }
-
+    
     navigate(`/blog?${params.toString()}`, { replace: true });
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
@@ -347,7 +287,7 @@ const Blog: React.FC = () => {
     if (selectedCategory !== 'All') {
       params.set('category', selectedCategory);
     }
-
+    
     navigate(`/blog?${params.toString()}`, { replace: true });
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
@@ -357,7 +297,7 @@ const Blog: React.FC = () => {
     if (selectedCategory !== 'All') {
       params.set('category', selectedCategory);
     }
-
+    
     navigate(`/blog?${params.toString()}`, { replace: true });
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
@@ -398,17 +338,25 @@ const Blog: React.FC = () => {
         {children}
       </li>
     ),
-    code: ({ children }) => <code className="inline-code">{children}</code>,
-    pre: ({ children }) => {
-      const child = React.Children.toArray(children)[0] as React.ReactElement<{
-        className?: string;
-        children?: React.ReactNode;
-      }>;
-      const language = /language-([\w-]+)/.exec(child?.props?.className || '')?.[1];
-      const text = String(child?.props?.children ?? '').replace(/\n$/, '');
+    code: ({ node, inline, className, children, ...props }: any) => {
+      const match = /language-(\w+)/.exec(className || '');
+      const codeString = String(children).replace(/\n$/, '');
 
-      return language === 'mermaid' ? <Mermaid chart={text} /> : <CodeBlock text={text} />;
+      return !inline && match ? (
+        <CodeBlock language={match[1]}>
+          {codeString}
+        </CodeBlock>
+      ) : (
+        <code className="bg-gray-800 text-amber-200 px-2 py-1 rounded text-sm font-mono" {...props}>
+          {children}
+        </code>
+      );
     },
+    pre: ({ children }) => (
+      <div className="my-4">
+        {children}
+      </div>
+    ),
     blockquote: ({ children }) => (
       <blockquote className="border-l-4 border-amber-500 bg-gray-800 pl-4 py-2 my-4 italic text-gray-300 rounded-r">
         {children}
@@ -509,7 +457,6 @@ const Blog: React.FC = () => {
 
   return (
     <div className="editorial-home editorial-blog scroll-smooth">
-      <style>{CODE_CSS}</style>
       <div className="editorial-shell editorial-blog__shell">
         {selectedPost ? (
           <div className="reader animate-fade-in">
