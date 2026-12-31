@@ -297,6 +297,15 @@ body { min-width: 320px; background: #08090b; color: #f5f5f7; }
 .editorial-blog .article-prose a, .editorial-blog .article-prose a * { color: #1d4ed8 !important; }
 .editorial-blog .article-prose a:hover, .editorial-blog .article-prose a:hover * { color: #1e40af !important; }
 .editorial-blog .article-prose code { border-color: #cbc5ba; background: #e0dad0 !important; }
+.editorial-blog .article-prose :is(.article-fence, table),
+.editorial-blog .article-prose :is(.article-fence, table) * {
+  color: #fff !important;
+  background-color: #000 !important;
+  text-shadow: none;
+}
+.article-fence { overflow-x: auto; }
+.article-fence > code { display: block; padding: 1rem; white-space: pre; }
+.editorial-blog .article-prose table a:hover { color: #fff !important; }
 .editorial-blog .article-prose blockquote { border-color: #a63e2f; background: #e5ded3; }
 .editorial-blog .related-section { border-color: #b9b4ab; }
 .editorial-blog .related-section .section-title { color: #18202c; font-family: Georgia, 'Times New Roman', serif; font-weight: 400; }

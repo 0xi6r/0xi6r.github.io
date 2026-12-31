@@ -353,7 +353,7 @@ const Blog: React.FC = () => {
       );
     },
     pre: ({ children }) => (
-      <div className="my-4">
+      <div className="article-fence my-4">
         {children}
       </div>
     ),

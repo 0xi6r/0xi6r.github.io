@@ -70,8 +70,9 @@ function renderMarkdownArticle(markdown) {
     }
   };
 
-  for (const line of lines) {
-    if (line.startsWith('```')) {
+  for (let index = 0; index < lines.length; index++) {
+    const line = lines[index];
+    if (/^ {0,3}```/.test(line)) {
       flushParagraph();
       if (inCode) {
         html.push(`<pre><code>${escapeHtml(code.join('\n'))}</code></pre>`);
@@ -87,6 +88,23 @@ function renderMarkdownArticle(markdown) {
     }
 
     const heading = line.match(/^(#{2,3})\s+(.+)$/);
+    const cells = row => row.trim().replace(/^\||\|$/g, '').split(/(?<!\\)\|/);
+    const divider = lines[index + 1];
+    if (line.includes('|') && divider?.includes('|') &&
+        cells(divider).every(cell => /^:?-+:?$/.test(cell.trim())) &&
+        cells(line).length === cells(divider).length) {
+      flushParagraph();
+      const renderRow = (row, tag) => '<tr>' + cells(row).map(cell =>
+        `<${tag}>${renderInlineMarkdown(cell.trim().replace(/\\\|/g, '|'))}</${tag}>`
+      ).join('') + '</tr>';
+      const rows = [];
+      index++;
+      while (lines[index + 1]?.includes('|') && !lines[index + 1].trimStart().startsWith('```')) {
+        rows.push(renderRow(lines[++index], 'td'));
+      }
+      html.push(`<div class="table-scroll"><table><thead>${renderRow(line, 'th')}</thead><tbody>${rows.join('')}</tbody></table></div>`);
+      continue;
+    }
     const image = line.match(/^!\[([^\]]*)\]\(([^\s)]+)(?:\s+[^)]*)?\)$/);
     const list = line.match(/^\s*(?:[-*+] |\d+\. )(.+)$/);
 
@@ -195,6 +213,13 @@ files.forEach(filename => {
     <meta name="twitter:image" content="${image}">
     <script type="application/ld+json">${structuredData}</script>
     <style>body{max-width:760px;margin:0 auto;padding:48px 24px;color:#18202c;background:#f2efe8;font:18px/1.65 system-ui,sans-serif}h1,h2,h3{font-family:Georgia,serif;line-height:1.05}h1{font-size:clamp(2.5rem,8vw,4.5rem)}h2{margin-top:2.3em}a{color:#1d4ed8}img{max-width:100%;height:auto}pre{overflow:auto;padding:1rem;background:#e3ddd0}code{font-size:.85em}.meta{color:#5d6567;font-size:.85rem}.category{color:#a63e2f;font-weight:700;text-transform:uppercase;letter-spacing:.08em}</style>
+    <style>
+      article pre, article table { background: #000; color: #fff; }
+      article table { border-collapse: collapse; width: 100%; }
+      article table a { color: inherit; }
+      article th, article td { padding: .5rem; text-align: left; border: 1px solid #666; }
+      .table-scroll { overflow-x: auto; }
+    </style>
   </head>
   <body>
     <main>
