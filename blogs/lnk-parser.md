@@ -33,7 +33,7 @@ If you get the order right, and if you always advance your read position by exac
 
 The header is 76 bytes, and every field has a fixed offset. The most reliable way to write this is to define small helper functions that read a 16 bit, 32 bit, or 64 bit little endian value from a byte pointer, and then read fields by offset. Windows binary formats are little endian, so the least significant byte comes first.
 
-```
+```c
 static uint16_t rd16(const uint8_t *p) {
     return (uint16_t)p[0] | ((uint16_t)p[1] << 8);
 }
@@ -52,7 +52,7 @@ With those helpers in hand, the header fields are simply offsets into the file. 
 
 The link flags are a 32 bit value at offset `0x14`. Each bit tells you whether a particular optional structure appears later in the file, so this value is effectively your roadmap. You should decode every bit and print it, because the flags tell you exactly which sections to expect.
 
-```
+```c
 uint32_t flags = rd32(data + 0x14);
 
 if (flags & (1u << 0)) printf("HasLinkTargetIDList\n");
@@ -69,7 +69,7 @@ The full set of flag bits is documented in the spec, and you should define a con
 
 The file attributes are at offset `0x18` and follow the standard Windows file attribute bits. You can decode them the same way as the flags. The three timestamps are at offsets `0x1C`, `0x24`, and `0x2C`. Each is a 64 bit Windows FILETIME, which counts 100 nanosecond intervals since the year 1601. To convert it into a readable date, divide by ten million to get seconds, then subtract 11644473600 to move the epoch to 1970, then pass the result to `gmtime`.
 
-```
+```c
 uint64_t ft = rd64(data + 0x1C);
 uint64_t secs = ft / 10000000ULL;
 time_t t = (time_t)(secs - 11644473600ULL);
@@ -84,7 +84,7 @@ The file size is at offset `0x34`, the icon index is at offset `0x38`, the show 
 
 The target ID list is present only when the `HasLinkTargetIDList` flag is set. It starts with a 16 bit size that tells you how many bytes the entire list occupies, including the size field itself. After that, the list is a sequence of items. Each item starts with a 16 bit length. A length of zero means the end of the list, and that zero is called the terminal ID.
 
-```
+```c
 uint16_t idlist_size = rd16(data + pos);
 pos += 2;
 
@@ -109,7 +109,7 @@ One thing to watch for is that the size field of an item includes the two byte l
 
 The link info block is present only when the `HasLinkInfo` flag is set. It starts with a 32 bit size, followed by a 32 bit flags field, followed by a series of 32 bit offsets. The offsets tell you where the volume information, the local base path, the network link, and the common path suffix live inside the block. They are relative to the start of the link info block, not to the start of the file, so you have to add the block's start position to each one.
 
-```
+```c
 uint32_t li_size = rd32(data + pos);
 uint32_t li_flags = rd32(data + pos + 4);
 uint32_t vol_offset = rd32(data + pos + 8);
@@ -120,7 +120,7 @@ uint32_t suffix_offset = rd32(data + pos + 20);
 
 The local base path is a null terminated ANSI string at `pos + local_path_offset`. The common path suffix is another null terminated ANSI string at `pos + suffix_offset`. To reconstruct the full path you concatenate them.
 
-```
+```c
 print_ansi(data + pos + local_path_offset, maxlen);
 print_ansi(data + pos + suffix_offset, maxlen);
 ```
@@ -135,7 +135,7 @@ After you finish the block, advance your position by `li_size`, because that is 
 
 Each optional string is present only if its flag is set. The format is always the same. There is a 16 bit character count, followed by that many characters. If the `IsUnicode` flag is set, each character is two bytes, so the number of bytes to read is the count times two. If the flag is clear, each character is one byte.
 
-```
+```c
 uint16_t count = rd16(data + pos);
 pos += 2;
 size_t bytes = (size_t)count * (unicode ? 2 : 1);
@@ -147,7 +147,7 @@ The strings themselves are not null terminated inside the length. The count tell
 
 To print a UTF-16 string correctly, you need to convert it to UTF-8. On Windows you could call `WideCharToMultiByte`, but for a portable parser it is just as easy to write the conversion yourself. Read each 16 bit code unit, check whether it is part of a surrogate pair, combine the pair if so, and then encode the resulting code point as UTF-8. If you want the output to work on any terminal, this is the way to go.
 
-```
+```c
 static void put_codepoint(uint32_t cp) {
     if (cp < 0x80) {
         putchar((int)cp);
@@ -173,7 +173,7 @@ The one caveat here is the display side. If your terminal is not UTF-8, the byte
 
 The extra data section is a chain of blocks. Each block starts with a 32 bit size, followed by a 32 bit signature. The size includes the size field and the signature field, so the next block starts at `pos + block_size`. A block size of less than four bytes means the chain has ended, and a block size of exactly zero is the terminal block.
 
-```
+```c
 while (pos + 4 <= file_size) {
     uint32_t block_size = rd32(data + pos);
     if (block_size < 4) {
@@ -187,7 +187,7 @@ while (pos + 4 <= file_size) {
 
 The signatures are documented in the spec. The interesting ones for triage are the environment variable block, which contains a target path with environment variables, and the tracker block, which contains the machine name where the shortcut was created. The environment variable block stores two copies of the path, one ANSI and one UTF-16, each at a known offset. The tracker block stores a 16 byte machine identifier at a known offset, and you can print it as ASCII.
 
-```
+```c
 case 0xA0000001:  /* EnvironmentVariableDataBlock */
     print_ansi(data + pos + 8, 260);
     print_utf16(data + pos + 8 + 260, 520);
@@ -213,7 +213,7 @@ The only tricky part about the whole thing is the `IsUnicode` handling. Once you
 
 Here is the whole thing in one piece, with the details filled in enough to compile and run.
 
-```
+```c
 #include <stdio.h>
 #include <stdlib.h>
 #include <stdint.h>
