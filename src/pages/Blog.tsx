@@ -24,26 +24,38 @@ interface CodeBlockProps {
 }
 
 const CodeBlock: React.FC<CodeBlockProps> = ({ language, children }) => {
-  const [copied, setCopied] = useState(false);
+  const [status, setStatus] = useState('Copy');
 
-  const handleCopy = () => {
+  useEffect(() => {
+    if (status === 'Copy') return;
+    const timer = window.setTimeout(() => setStatus('Copy'), 2000);
+    return () => window.clearTimeout(timer);
+  }, [status]);
+
+  const handleCopy = async () => {
+    try {
+      await navigator.clipboard.writeText(children);
+      setStatus('Copied!');
+    } catch {
+      setStatus('Copy failed');
+    }
   };
 
   return (
-    <div className="relative group my-4">
-      <button
-        onClick={handleCopy}
-        className="absolute right-2 top-2 px-3 py-1 bg-gray-700 hover:bg-gray-600 text-gray-300 text-xs rounded opacity-0 group-hover:opacity-100 transition-opacity z-10"
-        type="button"
-      >
-        {copied ? '✓ Copied!' : 'Copy'}
-      </button>
+    <div className="article-fence my-5 overflow-hidden rounded-lg border border-zinc-700 bg-[#1e1e1e] text-zinc-200">
+      <div className="flex items-center justify-between border-b border-zinc-700 bg-zinc-800 px-4 py-2 font-mono text-xs">
+        <span>{language}</span>
+        <button type="button" onClick={handleCopy} aria-live="polite"
+          className="rounded px-2 py-1 hover:bg-zinc-700 focus-visible:outline-white">
+          {status}
+        </button>
+      </div>
       <SyntaxHighlighter
         style={vscDarkPlus}
         language={language}
-        PreTag="div"
-        className="rounded-lg"
-        showLineNumbers
+        customStyle={{ margin: 0, padding: '1rem', fontSize: '0.875rem', overflowX: 'auto' }}
+        showLineNumbers={language !== 'text' && children.includes('\n')}
+        lineNumberStyle={{ color: '#969696', minWidth: '2.5em', userSelect: 'none' }}
       >
         {children}
       </SyntaxHighlighter>
@@ -338,25 +350,22 @@ const Blog: React.FC = () => {
         {children}
       </li>
     ),
-    code: ({ node, inline, className, children, ...props }: any) => {
-      const match = /language-(\w+)/.exec(className || '');
-      const codeString = String(children).replace(/\n$/, '');
-
-      return !inline && match ? (
-        <CodeBlock language={match[1]}>
-          {codeString}
+    code: ({ children }) => (
+      <code className="bg-gray-800 text-amber-200 px-2 py-1 rounded text-sm font-mono">
+        {children}
+      </code>
+    ),
+    pre: ({ children }) => {
+      if (!React.isValidElement<{ className?: string; children?: string }>(children)) {
+        return <pre>{children}</pre>;
+      }
+      const language = /language-(\S+)/.exec(children.props.className ?? '')?.[1] ?? 'text';
+      return (
+        <CodeBlock language={language}>
+          {String(children.props.children ?? '').replace(/\n$/, '')}
         </CodeBlock>
-      ) : (
-        <code className="bg-gray-800 text-amber-200 px-2 py-1 rounded text-sm font-mono" {...props}>
-          {children}
-        </code>
       );
     },
-    pre: ({ children }) => (
-      <div className="article-fence my-4">
-        {children}
-      </div>
-    ),
     blockquote: ({ children }) => (
       <blockquote className="border-l-4 border-amber-500 bg-gray-800 pl-4 py-2 my-4 italic text-gray-300 rounded-r">
         {children}
@@ -386,34 +395,9 @@ const Blog: React.FC = () => {
       <hr className="border-gray-700 my-8" />
     ),
     table: ({ children }) => (
-      <div className="overflow-x-auto my-4">
-        <table className="min-w-full divide-y divide-gray-700">
-          {children}
-        </table>
+      <div className="article-table" tabIndex={0} role="region" aria-label="Scrollable table">
+        <table>{children}</table>
       </div>
-    ),
-    thead: ({ children }) => (
-      <thead className="bg-gray-800">
-        {children}
-      </thead>
-    ),
-    tbody: ({ children }) => (
-      <tbody className="bg-gray-900 divide-y divide-gray-700">
-        {children}
-      </tbody>
-    ),
-    tr: ({ children }) => (
-      <tr>{children}</tr>
-    ),
-    th: ({ children }) => (
-      <th className="px-6 py-3 text-left text-xs font-medium text-gray-300 uppercase tracking-wider">
-        {children}
-      </th>
-    ),
-    td: ({ children }) => (
-      <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-300">
-        {children}
-      </td>
     ),
   };
 

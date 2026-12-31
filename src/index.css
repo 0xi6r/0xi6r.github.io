@@ -116,7 +116,7 @@ body { min-width: 320px; background: #08090b; color: #f5f5f7; }
 .article-prose p { color: #b7bec8 !important; line-height: 1.78 !important; }
 .article-prose a { color: #e0a563 !important; }
 .article-prose img { width: 100%; margin: 2rem 0; border: 1px solid rgba(255,255,255,.12); border-radius: 14px; box-shadow: 0 18px 45px rgba(0,0,0,.3); }
-.article-prose code { border: 1px solid rgba(255,255,255,.08); background: #1b1d22 !important; color: #efd2a8 !important; }
+.article-prose code:not(.article-fence *) { border: 1px solid rgba(255,255,255,.08); background: #1b1d22 !important; color: #efd2a8 !important; }
 .related-section { margin-top: 70px; padding-top: 32px; border-top: 1px solid rgba(255,255,255,.1); }
 
 .site-footer { padding: 42px 0; border-top: 1px solid rgba(255,255,255,.08); background: rgba(8,9,11,.8); }
@@ -287,25 +287,42 @@ body { min-width: 320px; background: #08090b; color: #f5f5f7; }
 .editorial-blog .article-prose { color: #111827; }
 .editorial-blog .article-prose, .editorial-blog .article-prose > * { max-width: 100%; }
 .editorial-blog .article-prose pre { max-width: 100%; overflow-x: auto; }
-.editorial-blog .article-prose pre > div { min-width: max-content; }
 .editorial-blog .article-prose img, .editorial-blog .article-prose iframe { max-width: 100%; }
 .editorial-blog .article-prose .group { max-width: 100%; overflow-x: auto; }
 .editorial-blog .article-prose p, .editorial-blog .article-prose li, .editorial-blog .article-prose h1, .editorial-blog .article-prose h2, .editorial-blog .article-prose h3 { overflow-wrap: anywhere; }
-.editorial-blog .article-prose :not(a):not(a *) { color: #111827 !important; }
+.editorial-blog .article-prose :not(a):not(a *):where(:not(.article-fence, .article-fence *)) { color: #111827 !important; }
 .editorial-blog .article-prose ::marker { color: #111827 !important; }
 .editorial-blog .article-prose h1, .editorial-blog .article-prose h2, .editorial-blog .article-prose h3 { color: #18202c !important; font-family: Georgia, 'Times New Roman', serif; }
 .editorial-blog .article-prose a, .editorial-blog .article-prose a * { color: #1d4ed8 !important; }
 .editorial-blog .article-prose a:hover, .editorial-blog .article-prose a:hover * { color: #1e40af !important; }
-.editorial-blog .article-prose code { border-color: #cbc5ba; background: #e0dad0 !important; }
-.editorial-blog .article-prose :is(.article-fence, table),
-.editorial-blog .article-prose :is(.article-fence, table) * {
-  color: #fff !important;
-  background-color: #000 !important;
-  text-shadow: none;
+.editorial-blog .article-prose code:not(.article-fence *) { border-color: #cbc5ba; background: #e0dad0 !important; }
+.article-table {
+  margin: 1.5rem 0;
+  overflow-x: auto;
+  border: 1px solid #cbc5ba;
+  border-radius: 6px;
+  background: #fffdf8;
 }
-.article-fence { overflow-x: auto; }
-.article-fence > code { display: block; padding: 1rem; white-space: pre; }
-.editorial-blog .article-prose table a:hover { color: #fff !important; }
+.article-table table { width: 100%; border-collapse: collapse; font-size: .94rem; line-height: 1.55; }
+.article-table :is(th, td) {
+  min-width: 8rem;
+  padding: .8rem clamp(.65rem, 2vw, 1rem);
+  vertical-align: top;
+  overflow-wrap: anywhere;
+}
+.article-table th { text-align: left; background: #e5ded3; border-bottom: 2px solid #a63e2f; }
+.article-table td { border-top: 1px solid #ded8ce; }
+.article-table tbody tr:nth-child(even) { background: #f5f1ea; }
+.article-table tbody tr:hover { background: #eee7da; }
+.editorial-blog .article-prose .article-table td code,
+.editorial-blog .article-prose .article-table th code {
+  padding: .1em .3em;
+  border: 0;
+  background: #f4e3da !important;
+  color: #853224 !important;
+  font-size: .92em;
+  box-decoration-break: clone;
+}
 .editorial-blog .article-prose blockquote { border-color: #a63e2f; background: #e5ded3; }
 .editorial-blog .related-section { border-color: #b9b4ab; }
 .editorial-blog .related-section .section-title { color: #18202c; font-family: Georgia, 'Times New Roman', serif; font-weight: 400; }
